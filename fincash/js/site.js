@@ -5,13 +5,13 @@ const GET = { android: 'fincash-47.apk', iphone: 'app/' };
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---- The button: the Android app, or on an iPhone the test version that runs in the browser.
+  // ---- The button: the Android app, or on an iPhone the test version for the Home Screen.
   const iphone = /iPhone|iPad/.test(navigator.userAgent);
   for (const a of $$('[data-get]')) {
     a.href = iphone ? GET.iphone : GET.android;
-    if (iphone) a.textContent = a.closest('.top') ? 'Try it' : 'Try it in your browser';
+    if (iphone) a.textContent = a.closest('.top') ? 'Get it' : 'Add to your iPhone';
   }
-  if (iphone) $('.side small').textContent = 'Free test version. Nothing to install.';
+  if (iphone) $('.side small').textContent = 'Free test version. No App Store needed.';
   // A link to a question opens it
   const open = () => { const q = location.hash && $(location.hash); if (q && q.matches('details')) { q.open = true; q.scrollIntoView({ block: 'center' }); } };
   addEventListener('hashchange', open); addEventListener('load', open);
