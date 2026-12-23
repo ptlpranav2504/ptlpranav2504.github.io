@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Celsior: see the end of the month from here</title>
+<meta name="claude:search" content="Home page of Celsior, a spending, bills, budgets and goals app for phones. A mountain range made of 365 lines of light, one for each day of a year, answers the pointer. Visitors run a finger along a month, guess what subscriptions cost, turn a dial to set a limit, try the household privacy switch, and see at which month paying once beats paying monthly.">
+<meta name="description" content="Celsior puts your spending, bills, budgets and saving goals in one place, and tells you what is safe to spend today. No bank login.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#start"><svg viewBox="158 138 644 748" aria-hidden="true" stroke="#fff" stroke-width="56" stroke-linecap="round"><path d="M738 763L750 777M597 816L606 848M457 799L448 847M349 726L311 777M289 623L218 658M281 512L186 512M317 415L218 366M386 347L311 247M475 316L448 177M564 326L606 176M636 375L750 247"/></svg>Celsior</a>
+  <nav><a href="#inside">Inside</a><a href="#price">Price</a><a class="go" data-get>Download</a></nav>
+</header>
+
+<main id="start">
+  <section class="hero" id="hero">
+    <canvas id="range" aria-hidden="true"></canvas>
+    <div class="say">
+      <h1>See the end of the month from here.</h1>
+      <div class="side">
+        <p>Spending, bills, budgets and goals in one place, so you know what is safe to spend today and not on the 31st.</p>
+        <a class="go" data-get>Download now</a>
+        <small>Free test version for Android. <a href="#install">How to install it</a></small>
+      </div>
+    </div>
+    <p class="key">Every line is one day of a year. Touch one.</p>
+  </section>
+
+  <section class="month" id="month">
+    <div class="pin">
+      <div class="notes"><h2>Change how it ends while there is still time.</h2><p>Most of us look at the month once it is over. Celsior takes what you have spent, sets aside the bills still to come, and leaves you a number for today.</p><p>Run a finger along the days.</p></div>
+      <div class="cardWrap"><div class="card" id="card">
+        <div class="glare"></div>
+        <div class="line"><span>Spent in December</span><span id="cLeft"></span></div>
+        <strong id="cSpent"></strong>
+        <div class="bars"><div id="cBars" aria-hidden="true"></div><input type="range" id="cDayIs" min="1" max="31" value="23" aria-label="Day of December"></div>
+        <div class="line ends"><span>1 Dec</span><span>31 Dec</span></div>
+        <div class="three"><span>Bills to come<b id="cBills"></b></span><span>Safe to spend<b id="cSafe"></b></span><span>A day<b id="cDay"></b></span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="guess" id="guess">
+    <h2>What do your subscriptions cost you each month?</h2>
+    <p>Films, music, storage, the gym, the app you tried once. Have a guess.</p>
+    <div class="scale" id="scale">
+      <div class="ticks" aria-hidden="true"></div>
+      <output id="guessed" for="g"></output>
+      <input type="range" id="g" min="0" max="300" step="1" value="60" aria-label="Your guess, in dollars a month">
+    </div>
+    <button type="button" class="go" id="reveal">See how others did</button>
+    <div class="truth" id="truth" role="status"></div>
+    <p class="source">From a survey of 1,000 people in the US by <a href="https://www.crresearch.com/blog/true-cost-of-subscriptions">C+R Research</a>, 2022, in US dollars. Yours will be different. Celsior shows you by how much.</p>
+  </section>
+
+  <section class="pays" id="pays">
+    <div>
+      <h2>Cancel one thing and it has paid for itself.</h2>
+      <p>One forgotten subscription at $22.99 a month is $275.88 a year. Celsior reminds you the day before each one renews, while there is still time to say no.</p>
+    </div>
+    <div class="scales" id="scales" aria-hidden="true"><p style="--h:100"><i></i><b>$275.88</b>a year of the one you forgot</p><p style="--h:1.81"><i></i><b>$4.99</b>Celsior, once</p></div>
+  </section>
+
+  <section class="inside" id="inside">
+    <figure><div class="phone"><img src="img/bills.webp" width="780" height="1688" alt="Bills in the app: each one with its next date" loading="lazy"></div><figcaption><h3>No bill arrives as a surprise.</h3><p>Rent, the phone, films, the gym. Each shows its next date, and Celsior logs it on the day so you never type it again.</p></figcaption></figure>
+    <figure><div class="phone"><img src="img/budgets.webp" width="780" height="1688" alt="Budgets in the app: Shopping is likely to be gone by 29 December" loading="lazy"></div><figcaption><h3>You hear it before it runs out.</h3><p>Give a category an amount. If you are going too quickly, Celsior names the day it is likely to be gone.</p></figcaption></figure>
+    <figure><div class="phone"><img src="img/goals.webp" width="780" height="1688" alt="Goals in the app, each with the month it is likely to be reached" loading="lazy"></div><figcaption><h3>The holiday gets a date.</h3><p>Put aside what you can, when you can. The month you get there moves with you.</p></figcaption></figure>
+  </section>
+
+  <section class="limit" id="limit">
+    <div>
+      <h2>Pick a limit. Get a number for today.</h2>
+      <p>Celsior takes off the bills that are still coming, then shares out what is left over the days that are left. Turn the dial and see.</p>
+      <p class="result" id="perDay" role="status"></p>
+    </div>
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Monthly limit" aria-valuemin="800" aria-valuemax="5000">
+      <svg viewBox="0 0 400 400" aria-hidden="true"></svg>
+      <div class="knob"><i></i></div>
+      <span>Monthly limit<b id="limitNow"></b></span>
+    </div>
+  </section>
+
+  <section class="house" id="house">
+    <h2>Share the household. Keep the surprise.</h2>
+    <p class="lead">Everyone's spending in one total, and you can see who bought what. When something is a secret, turn on the filter first.</p>
+    <div class="two">
+      <div><h3>On your phone</h3><ul id="mine"></ul></div>
+      <button type="button" class="switch" id="filter" role="switch" aria-checked="false"><i></i><span>Privacy filter</span></button>
+      <div><h3>On Alex's phone</h3><ul id="theirs"></ul></div>
+    </div>
+    <p>With the filter on, the amount, the category and your name are left out of the shared Sheet. The household still sees the date and the shop.</p>
+  </section>
+
+  <section class="own">
+    <p>No bank login. No ads. No server. Everything you write goes into a Google Sheet in your own Drive, and it is still there if you leave.</p>
+    <a href="privacy.html">Read exactly what is kept, and where</a>
+  </section>
+
+  <section class="price" id="price">
+    <h2>One week free. Then the shorter climb.</h2>
+    <div class="offer">
+      <p><b>$4.99</b>once, and it is yours</p>
+      <p><b>50c</b>a month, cancel whenever</p>
+    </div>
+    <div class="chart" id="chart">
+      <div class="cols" aria-hidden="true"></div>
+      <div class="once" aria-hidden="true"><span>Paid once, $4.99</span></div>
+      <input type="range" id="months" min="1" max="24" value="10" aria-label="Months you use it">
+    </div>
+    <p class="verdict" id="verdict" role="status"></p>
+    <a class="go" data-get>Download now</a>
+    <small>Other budgeting apps ask US$99.99 to US$109 every year (<a href="https://www.monarch.com/pricing">Monarch</a>, <a href="https://www.copilot.money/pricing">Copilot</a> and <a href="https://www.ynab.com/pricing">YNAB</a>, 23 December 2026). They connect to your bank. Celsior does not.</small>
+    <small>Prices in Australian dollars. Both get you everything in the app. The test version costs nothing: this starts when Celsior is in the stores, and you only choose how to pay once the week is over.</small>
+  </section>
+
+  <section class="ask">
+    <h2>Before you start</h2>
+    <div>
+      <details id="install"><summary>How do I install it?</summary><p>On your Android phone, tap Download now. If the browser warns you about the file, choose Download anyway: it does that for every app that is not from the Play Store. Open the file, let your browser install apps if it asks, then tap Install.</p><p>If you already have Celsior, install this over it. What you wrote stays in your Google Sheet.</p></details>
+      <details><summary>Does it connect to my bank?</summary><p>No. You add what you spend, which takes a few taps. Bills and income that repeat are added once, and Celsior logs them on the day.</p></details>
+      <details><summary>How does it know what is safe to spend?</summary><p>Your limit, minus what you have spent, minus the bills still due this month. Nothing cleverer than that, so you can always check it.</p></details>
+      <details><summary>Will it remind me?</summary><p>Yes, if you turn reminders on: the day before a bill or subscription is due, while there is still time to cancel.</p></details>
+      <details><summary>What if I'm offline?</summary><p>Keep going. Changes wait on your phone and go to your Sheet when you are back online.</p></details>
+      <details><summary>What do I need?</summary><p>An Android phone and a Google account. iPhone comes next. While this is a test, Google only lets in accounts that are on our test list.</p></details>
+      <details><summary>What if I stop paying?</summary><p>Your Google Sheet stays yours, with every row in it.</p></details>
+    </div>
+  </section>
+
+  <section class="last" id="last">
+    <canvas id="range2" aria-hidden="true"></canvas>
+    <div><h2>Where will this month end?</h2><a class="go" data-get>Download now</a></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Rather have something quieter? <a href="../fincash/">Fincash</a> does the spending part and nothing else.</p>
+  <nav><a href="privacy.html">Privacy</a><a href="https://github.com/ptlpranav2504/ptlpranav2504.github.io/issues">Ask a question</a></nav>
+  <p class="small">© 2026 Celsior. Google Drive and Google Sheets are trademarks of Google LLC. Amounts on this page are examples.</p>
+</footer>
+<script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script><script src="js/SplitText.min.js"></script>
+<script src="js/range.js"></script><script src="js/dial.js"></script><script src="js/site.js"></script>
+</body>
+</html>

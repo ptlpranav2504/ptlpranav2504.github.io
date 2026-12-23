@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fincash: what did you spend this month?</title>
+<meta name="claude:search" content="Home page of Fincash, a very simple spending app for phones. A white sail on a dark sea, a working phone where visitors add an expense and are timed, a heading that shows what a habit costs in a year, and a price comparison over the years.">
+<meta name="description" content="Fincash is one number, kept by you: what you have spent. No bank login, no ads, no yearly fee. Free test version for Android.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/host.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#start"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 90C38 82 52 50 56 8C64 44 80 74 94 90Z" fill="#fff"/></svg>Fincash</a>
+  <nav><a href="#try">Try it</a><a href="#price">Price</a><a class="go" data-get>Download</a></nav>
+</header>
+
+<main id="start">
+  <section class="hero" id="hero">
+    <canvas aria-hidden="true"></canvas>
+    <div class="say">
+      <h1>What did you spend this month?</h1>
+      <div class="side">
+        <p>If you had to think about it, Fincash is for you. It is one number, kept by you, a few taps at a time.</p>
+        <a class="go" data-get>Download now</a>
+        <small>Free test version for Android. <a href="#install">How to install it</a></small>
+      </div>
+    </div>
+  </section>
+
+  <section class="try" id="try">
+    <div class="ask1">
+      <h2>Add one. We’ll time you.</h2>
+      <p>This is Fincash, working. Tap the plus and put in the last thing you bought.</p>
+    </div>
+    <div class="phone" id="phone"><div class="screen">
+      <div class="pg home" data-pg="home">
+        <div class="mid"><p>Spent in <span data-month>December</span></p><strong id="total">$833<small>.05</small></strong></div>
+        <div class="bar"><i><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg></i><button type="button" class="plus" id="plus" aria-label="Add an expense"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><i><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M6 20v-6M12 20V5M18 20v-9"/></svg></i></div>
+      </div>
+      <div class="pg" data-pg="amount" hidden>
+        <h3>Amount</h3><output id="typed" class="amount">$0</output>
+        <div class="keys" id="keys"></div>
+        <button type="button" class="next" id="n1" disabled>Next</button>
+      </div>
+      <div class="pg" data-pg="who" hidden>
+        <h3>Paid to</h3>
+        <div class="mid"><input id="who" maxlength="22" placeholder="Name" aria-label="Paid to" autocomplete="off" enterkeyhint="next"><div class="ideas" id="ideas"></div></div>
+        <button type="button" class="next" id="n2" disabled>Next</button>
+      </div>
+      <div class="pg" data-pg="what" hidden>
+        <h3>Category</h3><div class="mid wheel" id="wheel" role="radiogroup" aria-label="Category"></div>
+        <button type="button" class="next" id="n3">Done</button>
+      </div>
+      <div class="pg" data-pg="check" hidden>
+        <div class="mid"><p class="line" id="line"></p></div>
+        <button type="button" class="next" id="n4">Save</button>
+      </div>
+      <div class="pg" data-pg="saved" hidden>
+        <div class="mid"><svg class="tick" viewBox="0 0 76 76"><circle cx="38" cy="38" r="36"/><path d="M25 39l9 9 18-20"/></svg><b>Saved</b><p id="makes"></p></div>
+      </div>
+    </div></div>
+    <div class="took" id="took" role="status" tabindex="-1"></div>
+  </section>
+
+  <section class="habit" id="habit">
+    <h2><span id="each">$5.50</span> never feels like <output id="year" for="what cost often">$1,430</output> a year.</h2>
+    <div class="yours">
+      <div>
+        <p class="line">I buy <select id="what" aria-label="What you buy"></select> for <span class="money">$<input id="cost" inputmode="decimal" maxlength="6" size="4" aria-label="What it costs"></span> <select id="often" aria-label="How often"></select>.</p>
+        <p>Change the underlined words until it is about you. You know the price of the thing. This is the price of the habit.</p>
+      </div>
+      <svg class="days" id="days" aria-hidden="true"></svg>
+    </div>
+  </section>
+
+  <section class="split" id="why">
+    <h2>Writing it down is the part that works.</h2>
+    <div>
+      <p>An app that reads your bank does the noticing for you. When you type it in yourself, you notice.</p>
+      <p>Across 138 studies with 19,951 people, keeping track of a goal helped people reach it, and it helped more when they wrote it down.</p>
+      <small>The studies: <a href="https://eprints.whiterose.ac.uk/id/eprint/87431/">Harkin and others, Psychological Bulletin, 2016</a>. Most were about health goals, not money.</small>
+    </div>
+  </section>
+
+  <section class="split less" id="less">
+    <h2>Everything we left out.</h2>
+    <ul>
+      <li><span>Your bank login</span></li>
+      <li><span>Adverts</span></li>
+      <li><span>One more account to make</span></li>
+      <li><span>Streaks, scores and badges</span></li>
+      <li><span>Credit card offers</span></li>
+      <li><span>A yearly fee</span></li>
+      <li class="keep"><span>What is left is what you spent.</span></li>
+    </ul>
+  </section>
+
+  <section class="split" id="sheet">
+    <h2>We couldn’t look if we wanted to.</h2>
+    <div>
+      <p>What you write goes into a Google Sheet in your own Drive. We have no server, so there is nothing for us to read, sell or lose.</p>
+      <p>Stop using Fincash and the Sheet is still yours, with every row in it.</p>
+      <p><a href="privacy.html">Exactly what is kept, and where</a></p>
+    </div>
+  </section>
+
+  <section class="price" id="price">
+    <div class="split">
+      <h2><b>$4.99</b>Once.</h2>
+      <div>
+        <p>Not each month, and not again next year. An app about spending less should not be a bill.</p>
+        <a class="go" data-get>Download now</a>
+        <small>Or 50 cents a month, if you would rather. The test version costs nothing: this starts when Fincash is in the stores, with the first week free.</small>
+      </div>
+    </div>
+    <div class="years">
+      <label for="yrs">What a budgeting app has cost you after <output id="yrsNow" for="yrs">1 year</output></label>
+      <input type="range" id="yrs" min="1" max="10" value="1">
+      <ul id="others">
+        <li data-y="109"><span>YNAB</span><b></b><i></i></li>
+        <li data-y="109"><span>Copilot</span><b></b><i></i></li>
+        <li data-y="99.99"><span>Monarch</span><b></b><i></i></li>
+        <li class="us"><span>Fincash</span><b>A$4.99</b><i></i></li>
+      </ul>
+      <small>Yearly plans on <a href="https://www.ynab.com/pricing">ynab.com</a>, <a href="https://www.copilot.money/pricing">copilot.money</a> and <a href="https://www.monarch.com/pricing">monarch.com</a>, 23 December 2026, in US dollars and at today’s prices. Ours is in Australian dollars. They connect to your bank and do a great deal more. If you want that, they are worth it. If you only want to know what you spent, this is enough.</small>
+    </div>
+  </section>
+
+  <section class="ask">
+    <h2>Fair questions.</h2>
+    <div>
+      <details id="install"><summary>How do I install it?</summary><p>On your Android phone, tap Download now. If the browser warns you about the file, choose Download anyway: it does that for every app that is not from the Play Store. Open the file, let your browser install apps if it asks, then tap Install.</p><p>If you already have Fincash, install this over it. What you wrote stays in your Google Sheet.</p></details>
+      <details><summary>Do I really type everything in?</summary><p>Yes, and it is on purpose. After the first time, the places you go come up by themselves, so most things take a few taps.</p></details>
+      <details><summary>What if I'm offline?</summary><p>Add it anyway. It waits on your phone and goes to your Sheet when you are back online.</p></details>
+      <details><summary>What if someone picks up my phone?</summary><p>Fincash locks when you leave it, and opens with your face, your fingerprint or your passcode.</p></details>
+      <details><summary>What do I need?</summary><p>An Android phone and a Google account. iPhone comes next. While this is a test, Google only lets in accounts that are on our test list.</p></details>
+      <details><summary>What if I stop paying?</summary><p>Everything you wrote stays in your Drive. Open it in Google Sheets for as long as you like.</p></details>
+    </div>
+  </section>
+
+  <section class="last" id="last">
+    <canvas aria-hidden="true"></canvas>
+    <div><h2>Next month, you’ll know.</h2><a class="go" data-get>Download now</a></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Want budgets, bills and saving goals as well? <a href="../celsior/">Celsior</a> is the bigger app from the same maker.</p>
+  <nav><a href="privacy.html">Privacy</a><a href="https://github.com/ptlpranav2504/ptlpranav2504.github.io/issues">Ask a question</a></nav>
+  <p>© 2026 Fincash. Google Drive and Google Sheets are trademarks of Google LLC. YNAB, Copilot and Monarch belong to their owners. Amounts in the pictures are examples.</p>
+</footer>
+<script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script>
+<script src="js/sea.js"></script><script src="js/site.js"></script>
+</body>
+</html>
