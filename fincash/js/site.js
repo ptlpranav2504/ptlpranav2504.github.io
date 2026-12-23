@@ -1,16 +1,17 @@
 // Where the buttons go. On launch day, put the two store pages here.
-const GET = { android: 'fincash-47.apk', iphone: '' };
+const GET = { android: 'fincash-47.apk', iphone: 'app/' };
 
 {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ---- The button: the app itself. On an iPhone there is nothing to install yet, so it says so.
+  // ---- The button: the Android app, or on an iPhone the test version that runs in the browser.
   const iphone = /iPhone|iPad/.test(navigator.userAgent);
   for (const a of $$('[data-get]')) {
-    if (iphone && !GET.iphone) { a.textContent = a.closest('.top') ? 'Android first' : 'iPhone is next'; a.href = '#install'; continue; }
     a.href = iphone ? GET.iphone : GET.android;
+    if (iphone) a.textContent = a.closest('.top') ? 'Try it' : 'Try it in your browser';
   }
+  if (iphone) $('.side small').textContent = 'Free test version. Nothing to install.';
   // A link to a question opens it
   const open = () => { const q = location.hash && $(location.hash); if (q && q.matches('details')) { q.open = true; q.scrollIntoView({ block: 'center' }); } };
   addEventListener('hashchange', open); addEventListener('load', open);
