@@ -16,7 +16,7 @@ function makeDial(root, { min, max, step, value, onChange }) {
     lines.forEach((l, i) => {
       const a = START + i / TICKS * SWEEP, d = (a - angle) / WIDTH, len = (i % 7 ? 14 : 22) + WAVE * Math.exp(-d * d), R = 194, rad = a * Math.PI / 180, on = a <= angle + .5;
       l.setAttribute('x1', 200 + (R - len) * Math.sin(rad)); l.setAttribute('y1', 200 - (R - len) * Math.cos(rad)); l.setAttribute('x2', 200 + R * Math.sin(rad)); l.setAttribute('y2', 200 - R * Math.cos(rad));
-      l.style.opacity = on ? 1 : .3;
+      l.style.stroke = on ? heat(i / TICKS) : '';
     });
     const next = clamp(snap(r), min, max);
     if (next !== now) { if (now !== null && drag?.touch) navigator.vibrate?.(2); now = next; root.setAttribute('aria-valuenow', next); onChange(next); }

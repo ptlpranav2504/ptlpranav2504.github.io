@@ -70,7 +70,8 @@
   function start(demo) {
     started = true; page.demo = demo;
     $('#start').hidden = true; $('#wait').hidden = false;
-    window.runTheApp();
+    // On a quick start this page is ready before Flutter's part is; that one then starts by itself.
+    if (window.runTheApp) window.runTheApp(); else page.runWhenReady = true;
   }
 
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });

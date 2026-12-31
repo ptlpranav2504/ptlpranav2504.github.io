@@ -1,5 +1,5 @@
 // Where the buttons go. On launch day, put the two store pages here.
-const GET = { android: 'fincash-47.apk', iphone: 'app/' };
+const GET = { android: 'fincash-48.apk', iphone: 'app/' };
 
 {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -11,7 +11,6 @@ const GET = { android: 'fincash-47.apk', iphone: 'app/' };
     a.href = iphone ? GET.iphone : GET.android;
     if (iphone) a.textContent = a.closest('.top') ? 'Get it' : 'Add to your iPhone';
   }
-  if (iphone) $('.side small').textContent = 'Free test version. No App Store needed.';
   // A link to a question opens it
   const open = () => { const q = location.hash && $(location.hash); if (q && q.matches('details')) { q.open = true; q.scrollIntoView({ block: 'center' }); } };
   addEventListener('hashchange', open); addEventListener('load', open);
@@ -19,14 +18,69 @@ const GET = { android: 'fincash-47.apk', iphone: 'app/' };
 
   gsap.registerPlugin(ScrollTrigger);
   const tall = innerWidth <= 820;
-  const sea = makeSea($('#hero canvas'), { horizon: tall ? .8 : .74, size: tall ? .1 : .2, sail: tall ? .72 : .66 });
+  const sea = makeSea($('#hero canvas'), { horizon: .74, size: tall ? .1 : .16, sail: tall ? .12 : .09 });
   const end = makeSea($('#last canvas'), { horizon: tall ? .7 : .72, size: tall ? .12 : .18, sail: tall ? .7 : .76 });
   let was = 0, adding = false; // while someone adds an expense on a phone, the bar stays out of the way
-  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - was) < 6) return; $('.top').classList.toggle('away', y > 90 && (y > was || (tall && adding))); $('.top').classList.toggle('over', y > 90); was = y; }, { passive: true });
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - was) < 6) return; $('.top').classList.toggle('away', y > 90 && (y > was || (tall && adding))); $('.top').classList.toggle('over', y > innerHeight * .55); was = y; }, { passive: true });
 
-  // ---- The one moment: the light comes up and the sail comes in. The words are there at once.
+  // ---- A month at sea: the sail crosses it, and what was spent adds up behind it.
+  // It goes to today by itself, on to the end of the month as the page is scrolled, and anywhere with a finger.
+  let spentSoFar = 0;
+  const now = new Date(), DAYS = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const named = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][now.getMonth()];
+  const bought = [[1, 'Corner market', 72.15, 'Groceries'], [3, 'Coffee cart', 5.5, 'Food'], [6, 'Fuel', 68.75, 'Transport'], [8, 'Bakery', 14.2, 'Food'], [9, 'Garden centre', 64.9, 'Home'], [12, 'Electricity', 142, 'Bills'], [15, 'Corner market', 112.3, 'Groceries'], [17, 'Lunch', 18.5, 'Food'], [19, 'Shoe shop', 84, 'Shopping'], [21, 'Taxi', 24.1, 'Transport'], [22, 'Corner market', 86.4, 'Groceries'], [24, 'Cinema', 31, 'Fun'], [26, 'Pharmacy', 22.8, 'Health'], [28, 'Dinner', 61.45, 'Food']];
+  {
+    const inset = tall ? .12 : .09, at = d => inset + (d - 1) / (DAYS - 1) * (1 - 2 * inset), put = makeRoller($('#sum')), along = $('#day'), buoy = $('#buoy'), hero = $('#hero');
+    const today = Math.min(DAYS, Math.max(now.getDate(), 19)), ship = { x: still ? at(today) : -.12 };
+    $('#lights').innerHTML = bought.map(b => `<i style="left:${(b[0] - 1) / (DAYS - 1) * 100}%;--s:${(3 + Math.sqrt(b[2]) * .55).toFixed(1)}px"></i>`).join('');
+    const lamps = $$('#lights i'); let shown = -1, last = null, auto = true; // until someone takes the helm
+    along.max = DAYS;
+    const sail = () => {
+      if (sea) sea.sx = ship.x;
+      const d = (ship.x - inset) / (1 - 2 * inset) * (DAYS - 1) + 1, past = bought.filter(b => b[0] <= d + .15).length, w = hero.clientWidth;
+      buoy.style.transform = `translateX(${Math.min(w - 105, Math.max(105, ship.x * w))}px)`;
+      const day = Math.min(DAYS, Math.max(1, Math.round(d))); if (day !== last) { last = day; if (auto) along.value = day; }
+      if (past === shown) return;
+      const first = shown < 0; shown = past;
+      const sum = bought.slice(0, past).reduce((n, b) => n + b[2], 0), b = bought[past - 1];
+      put(sum); lamps.forEach((l, i) => l.classList.toggle('on', i < past));
+      along.setAttribute('aria-valuetext', `${day} ${named}, $${sum.toFixed(2)} spent`);
+      if (!b) { buoy.style.opacity = 0; return; }
+      buoy.style.opacity = 1; buoy.children[0].textContent = `${b[0]} ${named}`; buoy.children[1].textContent = `${b[1]}, $${b[2].toFixed(2)}`;
+    };
+    put(0); sail();
+    spentSoFar = bought.filter(b => b[0] <= today).reduce((n, b) => n + b[2], 0);
+    let base = today;
+    if (!still) {
+      if (sea) gsap.to(sea, { rise: 1, duration: 2.4, ease: 'power2.out' });
+      const go = gsap.to(ship, { x: at(today), duration: 6, delay: .3, ease: 'power2.inOut', onUpdate: sail });
+      const to = gsap.quickTo(ship, 'x', { duration: 1.1, ease: 'power3', onUpdate: sail });
+      const steer = d => { go.kill(); to(at(d)); if (sea) { sea.wake = Math.min(1, sea.wake + .1); sea.px = at(d); sea.py = .8; } };
+      along.oninput = () => { base = +along.value; auto = false; hero.classList.add('touched'); steer(base); };
+      ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom 25%', onUpdate: t => { if (t.progress > .02 || !go.isActive()) auto = true, steer(base + (DAYS - base) * Math.min(1, t.progress * 1.5)); } });
+    } else along.oninput = () => { last = +along.value; ship.x = at(last); if (sea) sea.redraw(ship.x); sail(); };
+    addEventListener('resize', sail);
+
+    // The Sheet: the same month, newest first. What a visitor adds in the phone below lands here too.
+    const cell = t => Object.assign(document.createElement('td'), { textContent: t });
+    window.addRow = (day, who, kind, cost, fresh) => {
+      const tr = document.createElement('tr'); tr.append(cell(day), cell(who), cell(kind), cell('$' + cost.toFixed(2)));
+      if (fresh) tr.className = 'new';
+      $('#rows').prepend(tr); while ($('#rows').children.length > 6) $('#rows').lastChild.remove();
+    };
+    for (const [d, who, cost, kind] of bought.filter(b => b[0] <= today).slice(-6)) addRow(`${d} ${named.slice(0, 3)}`, who, kind, cost);
+  }
+
+  // ---- "Writing it down" is written down, letter by letter, as it is scrolled to
   if (!still) {
-    if (sea) { const x = sea.sx; gsap.to(sea, { rise: 1, duration: 2.6, ease: 'power2.out' }); gsap.from(sea, { sx: x - .22, duration: 5.5, ease: 'power3.out' }); }
+    const h = $('#write'), text = h.textContent; h.setAttribute('aria-label', text);
+    h.innerHTML = text.split(' ').map(w => `<span style="white-space:nowrap" aria-hidden="true">${[...w].map(c => `<i>${c}</i>`).join('')}</span>`).join(' '); h.classList.add('typing');
+    const letters = [...h.querySelectorAll('i')];
+    ScrollTrigger.create({ trigger: h, start: 'top 82%', end: 'top 34%', onUpdate: t => { const n = Math.round(t.progress * letters.length); letters.forEach((l, i) => l.classList.toggle('put', i < n)); } });
+  }
+
+  // ---- The rest that moves: the last sail comes home, and what was left out is crossed out.
+  if (!still) {
     if (end) { const x = end.sx; end.rise = 1; gsap.fromTo(end, { sx: x - .3 }, { sx: x, ease: 'none', scrollTrigger: { trigger: '#last', start: 'top bottom', end: 'bottom bottom', scrub: 1.2 } }); }
     for (const el of $$('.less li:not(.keep) > span')) gsap.fromTo(el, { '--cut': 0 }, { '--cut': 1, duration: .8, ease: 'power3.inOut', scrollTrigger: { trigger: el, start: 'top 74%' } });
   }
@@ -37,12 +91,13 @@ const GET = { android: 'fincash-47.apk', iphone: 'app/' };
     $('[data-month]').textContent = month;
     const money = n => '$' + n.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const places = { 'Corner market': 'Groceries', 'Coffee cart': 'Food', 'Taxi': 'Transport', 'Shoe shop': 'Shopping' }, kinds = ['Food', 'Groceries', 'Shopping', 'Transport', 'Bills'];
-    const phone = $('#phone'), who = $('#who'), took = $('#took'), n = { v: 833.05 };
+    const phone = $('#phone'), who = $('#who'), took = $('#took'), n = { v: spentSoFar };
+    { const [a, c] = n.v.toFixed(2).split('.'); $('#total').innerHTML = `$${a}<small>.${c}</small>`; }
     let sum = n.v, typed = '', kind = 'Food', began = 0;
     const show = (name, focus) => {
       for (const p of $$('.pg')) p.hidden = p.dataset.pg !== name;
       const page = $(`[data-pg=${name}]`);
-      if (!still) gsap.fromTo(page.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .45, ease: 'power3.out', clearProps: 'all' });
+      if (!still) gsap.fromTo(page.children, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .32, ease: 'power3.out', clearProps: 'all' });
       if (focus) $(focus).focus({ preventScroll: true });
     };
     const write = () => { $('#typed').textContent = '$' + (typed || '0'); $('#n1').disabled = !(parseFloat(typed) > 0); };
@@ -81,7 +136,7 @@ const GET = { android: 'fincash-47.apk', iphone: 'app/' };
     };
     $('#n4').onclick = () => {
       const s = Math.max(1, Math.round((performance.now() - began) / 1000)); sum += parseFloat(typed);
-      $('#makes').textContent = `That makes ${money(sum)} in ${month}`; show('saved');
+      addRow(`${now.getDate()} ${named.slice(0, 3)}`, who.value.trim(), kind, parseFloat(typed), true); $('#makes').textContent = `That makes ${money(sum)} in ${month}`; show('saved');
       setTimeout(() => {
         show('home'); adding = false;
         const roll = () => { const [a, c] = money(n.v).split('.'); $('#total').innerHTML = `${a}<small>.${c}</small>`; };

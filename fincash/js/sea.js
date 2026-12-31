@@ -65,6 +65,7 @@ void main(){
     state.wake *= .985; draw(ms); if (on) id = requestAnimationFrame(frame);
   };
   addEventListener('resize', () => { fit(); if (still || !on) draw(performance.now()); });
+  state.redraw = x => { state.sx = x; draw(0); };
   fit(); draw(0);
   if (!still) {
     new IntersectionObserver(([e]) => { on = e.isIntersecting && !document.hidden; cancelAnimationFrame(id); if (on) { last = performance.now(); slow = 0; id = requestAnimationFrame(frame); } }).observe(canvas);

@@ -4,44 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Celsior: see the end of the month from here</title>
-<meta name="claude:search" content="Home page of Celsior, a spending, bills, budgets and goals app for phones. A mountain range made of 365 lines of light, one for each day of a year, answers the pointer. Visitors run a finger along a month, guess what subscriptions cost, turn a dial to set a limit, try the household privacy switch, and see at which month paying once beats paying monthly.">
+<meta name="claude:search" content="Home page of Celsior, a spending, bills, budgets and goals app for phones. A white page where a month stands as a scale of marks that warm up from blue to orange and answer the pointer with real amounts, a line that swells for each category as it is scrolled, a dial to set a limit, a guess at what subscriptions cost, the household privacy switch, and the month at which paying once beats paying monthly.">
 <meta name="description" content="Celsior puts your spending, bills, budgets and saving goals in one place, and tells you what is safe to spend today. No bank login.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/icon.png">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#start"><svg viewBox="158 138 644 748" aria-hidden="true" stroke="#fff" stroke-width="56" stroke-linecap="round"><path d="M738 763L750 777M597 816L606 848M457 799L448 847M349 726L311 777M289 623L218 658M281 512L186 512M317 415L218 366M386 347L311 247M475 316L448 177M564 326L606 176M636 375L750 247"/></svg>Celsior</a>
-  <nav><a href="#inside">Inside</a><a href="#price">Price</a><a class="go" data-get>Download</a></nav>
+  <a class="brand" href="#start"><svg viewBox="158 138 644 748" aria-hidden="true" stroke="url(#warm)" stroke-width="56" stroke-linecap="round"><defs><linearGradient id="warm" gradientUnits="userSpaceOnUse" x1="0" y1="860" x2="0" y2="170"><stop stop-color="#1c5cff"/><stop offset=".33" stop-color="#7b3ff2"/><stop offset=".67" stop-color="#f0356b"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient></defs><path d="M738 763L750 777M597 816L606 848M457 799L448 847M349 726L311 777M289 623L218 658M281 512L186 512M317 415L218 366M386 347L311 247M475 316L448 177M564 326L606 176M636 375L750 247"/></svg>Celsior</a>
+  <nav><a href="#thread">Inside</a><a href="#price">Price</a><a class="go" data-get>Download</a></nav>
 </header>
 
 <main id="start">
   <section class="hero" id="hero">
-    <canvas id="range" aria-hidden="true"></canvas>
     <div class="say">
       <h1>See the end of the month from here.</h1>
-      <div class="side">
-        <p>Spending, bills, budgets and goals in one place, so you know what is safe to spend today and not on the 31st.</p>
-        <a class="go" data-get>Download now</a>
-        <small>Free test version for Android. <a href="#install">How to install it</a></small>
-      </div>
+      <a class="go" data-get>Download now</a>
     </div>
-    <p class="key">Every line is one day of a year. Touch one.</p>
+    <div class="month" id="month">
+      <p class="now" id="now"><output class="sum" id="sum" for="day"></output><span id="then"></span></p>
+      <canvas aria-hidden="true"></canvas>
+      <input type="range" id="day" min="1" max="31" value="1" aria-label="Day of the month">
+      <p class="ends" aria-hidden="true"><span id="first"></span><span id="lastDay"></span></p>
+    </div>
   </section>
 
-  <section class="month" id="month">
-    <div class="pin">
-      <div class="notes"><h2>Change how it ends while there is still time.</h2><p>Most of us look at the month once it is over. Celsior takes what you have spent, sets aside the bills still to come, and leaves you a number for today.</p><p>Run a finger along the days.</p></div>
-      <div class="cardWrap"><div class="card" id="card">
-        <div class="glare"></div>
-        <div class="line"><span>Spent in December</span><span id="cLeft"></span></div>
-        <strong id="cSpent"></strong>
-        <div class="bars"><div id="cBars" aria-hidden="true"></div><input type="range" id="cDayIs" min="1" max="31" value="23" aria-label="Day of December"></div>
-        <div class="line ends"><span>1 Dec</span><span>31 Dec</span></div>
-        <div class="three"><span>Bills to come<b id="cBills"></b></span><span>Safe to spend<b id="cSafe"></b></span><span>A day<b id="cDay"></b></span></div>
-      </div></div>
+  <section class="threads" id="thread">
+    <h2>Where it all went, on one line.</h2>
+    <div class="thread" id="line"><i class="run"></i></div>
+  </section>
+
+  <section class="limit" id="limit">
+    <div>
+      <h2>Pick a limit. Get a number for today.</h2>
+      <p>Celsior takes off the bills that are still coming, then shares out what is left over the days that are left. Turn the dial and see.</p>
+      <p class="result" id="perDay" role="status"></p>
+    </div>
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Monthly limit" aria-valuemin="800" aria-valuemax="5000">
+      <svg viewBox="0 0 400 400" aria-hidden="true"></svg>
+      <div class="knob"><i></i></div>
+      <span>Monthly limit<b id="limitNow"></b></span>
     </div>
   </section>
 
@@ -68,21 +72,8 @@
 
   <section class="inside" id="inside">
     <figure><div class="phone"><img src="img/bills.webp" width="780" height="1688" alt="Bills in the app: each one with its next date" loading="lazy"></div><figcaption><h3>No bill arrives as a surprise.</h3><p>Rent, the phone, films, the gym. Each shows its next date, and Celsior logs it on the day so you never type it again.</p></figcaption></figure>
-    <figure><div class="phone"><img src="img/budgets.webp" width="780" height="1688" alt="Budgets in the app: Shopping is likely to be gone by 29 December" loading="lazy"></div><figcaption><h3>You hear it before it runs out.</h3><p>Give a category an amount. If you are going too quickly, Celsior names the day it is likely to be gone.</p></figcaption></figure>
+    <figure><div class="phone"><img src="img/budgets.webp" width="780" height="1688" alt="Budgets in the app: Shopping is likely to be gone by 27 December" loading="lazy"></div><figcaption><h3>You hear it before it runs out.</h3><p>Give a category an amount. If you are going too quickly, Celsior names the day it is likely to be gone.</p></figcaption></figure>
     <figure><div class="phone"><img src="img/goals.webp" width="780" height="1688" alt="Goals in the app, each with the month it is likely to be reached" loading="lazy"></div><figcaption><h3>The holiday gets a date.</h3><p>Put aside what you can, when you can. The month you get there moves with you.</p></figcaption></figure>
-  </section>
-
-  <section class="limit" id="limit">
-    <div>
-      <h2>Pick a limit. Get a number for today.</h2>
-      <p>Celsior takes off the bills that are still coming, then shares out what is left over the days that are left. Turn the dial and see.</p>
-      <p class="result" id="perDay" role="status"></p>
-    </div>
-    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Monthly limit" aria-valuemin="800" aria-valuemax="5000">
-      <svg viewBox="0 0 400 400" aria-hidden="true"></svg>
-      <div class="knob"><i></i></div>
-      <span>Monthly limit<b id="limitNow"></b></span>
-    </div>
   </section>
 
   <section class="house" id="house">
@@ -102,7 +93,7 @@
   </section>
 
   <section class="price" id="price">
-    <h2>One week free. Then the shorter climb.</h2>
+    <h2>Pay once, or by the month.</h2>
     <div class="offer">
       <p><b>$4.99</b>once, and it is yours</p>
       <p><b>50c</b>a month, cancel whenever</p>
@@ -121,7 +112,7 @@
   <section class="ask">
     <h2>Before you start</h2>
     <div>
-      <details id="install"><summary>How do I install it?</summary><p>On an iPhone, open this page in Safari, tap Add to your iPhone and follow the three steps there. Celsior then opens from your Home Screen like any other app.</p><p>On your Android phone, tap Download now. If the browser warns you about the file, choose Download anyway: it does that for every app that is not from the Play Store. Open the file, let your browser install apps if it asks, then tap Install.</p><p>If you already have Celsior, install this over it. What you wrote stays in your Google Sheet.</p><p>On an iPhone there is nothing to install yet: the test version <a href="app/">runs in your browser</a>.</p></details>
+      <details id="install"><summary>How do I install it?</summary><p>On an iPhone, open this page in Safari, tap Add to your iPhone and then tap Share and Add to Home Screen. Celsior then opens from your Home Screen like any other app.</p><p>On your Android phone, tap Download now. If the browser warns you about the file, choose Download anyway: it does that for every app that is not from the Play Store. Open the file, let your browser install apps if it asks, then tap Install.</p><p>If you already have Celsior, install this over it. What you wrote stays in your Google Sheet.</p><p>On an iPhone there is nothing to install yet: the test version <a href="app/">runs in your browser</a>.</p></details>
       <details><summary>Does it connect to my bank?</summary><p>No. You add what you spend, which takes a few taps. Bills and income that repeat are added once, and Celsior logs them on the day.</p></details>
       <details><summary>How does it know what is safe to spend?</summary><p>Your limit, minus what you have spent, minus the bills still due this month. Nothing cleverer than that, so you can always check it.</p></details>
       <details><summary>Will it remind me?</summary><p>Yes, if you turn reminders on: the day before a bill or subscription is due, while there is still time to cancel.</p></details>
@@ -132,7 +123,7 @@
   </section>
 
   <section class="last" id="last">
-    <canvas id="range2" aria-hidden="true"></canvas>
+    <canvas aria-hidden="true"></canvas>
     <div><h2>Where will this month end?</h2><a class="go" data-get>Download now</a></div>
   </section>
 </main>
@@ -142,7 +133,7 @@
   <nav><a href="privacy.html">Privacy</a><a href="https://github.com/ptlpranav2504/ptlpranav2504.github.io/issues">Ask a question</a></nav>
   <p class="small">© 2026 Celsior. Google Drive and Google Sheets are trademarks of Google LLC. Amounts on this page are examples.</p>
 </footer>
-<script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script><script src="js/SplitText.min.js"></script>
-<script src="js/range.js"></script><script src="js/dial.js"></script><script src="js/site.js"></script>
+<script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script>
+<script src="js/heat.js"></script><script src="js/roller.js"></script><script src="js/month.js"></script><script src="js/dial.js"></script><script src="js/site.js"></script>
 </body>
 </html>

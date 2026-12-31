@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fincash: what did you spend this month?</title>
-<meta name="claude:search" content="Home page of Fincash, a very simple spending app for phones. A white sail on a dark sea, a working phone where visitors add an expense and are timed, a heading that shows what a habit costs in a year, and a price comparison over the years.">
+<meta name="claude:search" content="Home page of Fincash, a very simple spending app for phones. A white sail that crosses a month on a dark sea while the spending adds up, which visitors can drag, a working phone where visitors add an expense and are timed, a heading that shows what a habit costs in a year, and a price comparison over the years.">
 <meta name="description" content="Fincash is one number, kept by you: what you have spent. No bank login, no ads, no yearly fee. Free test version for Android.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="img/icon.png">
@@ -22,12 +22,15 @@
     <canvas aria-hidden="true"></canvas>
     <div class="say">
       <h1>What did you spend this month?</h1>
-      <div class="side">
-        <p>If you had to think about it, Fincash is for you. It is one number, kept by you, a few taps at a time.</p>
-        <a class="go" data-get>Download now</a>
-        <small>Free test version for Android. <a href="#install">How to install it</a></small>
-      </div>
+      <output class="sum" id="sum" for="day"></output>
+      <a class="go" data-get>Download now</a>
     </div>
+    <div class="month" id="month">
+      <div class="lights" id="lights" aria-hidden="true"></div>
+      <p class="buoy" id="buoy" aria-hidden="true"><span></span><b></b></p>
+      <input type="range" id="day" min="1" max="31" value="1" aria-label="Day of the month">
+    </div>
+    <p class="hint">Sail through the month</p>
   </section>
 
   <section class="try" id="try">
@@ -77,7 +80,7 @@
   </section>
 
   <section class="split" id="why">
-    <h2>Writing it down is the part that works.</h2>
+    <h2 id="write">Writing it down is the part that works.</h2>
     <div>
       <p>An app that reads your bank does the noticing for you. When you type it in yourself, you notice.</p>
       <p>Across 138 studies with 19,951 people, keeping track of a goal helped people reach it, and it helped more when they wrote it down.</p>
@@ -98,13 +101,16 @@
     </ul>
   </section>
 
-  <section class="split" id="sheet">
-    <h2>We couldn’t look if we wanted to.</h2>
-    <div>
-      <p>What you write goes into a Google Sheet in your own Drive. We have no server, so there is nothing for us to read, sell or lose.</p>
-      <p>Stop using Fincash and the Sheet is still yours, with every row in it.</p>
-      <p><a href="privacy.html">Exactly what is kept, and where</a></p>
+  <section class="sheet" id="sheet">
+    <div class="split">
+      <h2>We couldn’t look if we wanted to.</h2>
+      <div>
+        <p>What you write goes into a Google Sheet in your own Drive. We have no server, so there is nothing for us to read, sell or lose.</p>
+        <p>Stop using Fincash and the Sheet is still yours, with every row in it.</p>
+        <p><a href="privacy.html">Exactly what is kept, and where</a></p>
+      </div>
     </div>
+    <table><thead><tr><th scope="col">Date</th><th scope="col">Paid to</th><th scope="col">Category</th><th scope="col">Amount</th></tr></thead><tbody id="rows"></tbody></table>
   </section>
 
   <section class="price" id="price">
@@ -132,7 +138,7 @@
   <section class="ask">
     <h2>Fair questions.</h2>
     <div>
-      <details id="install"><summary>How do I install it?</summary><p>On an iPhone, open this page in Safari, tap Add to your iPhone and follow the three steps there. Fincash then opens from your Home Screen like any other app.</p><p>On your Android phone, tap Download now. If the browser warns you about the file, choose Download anyway: it does that for every app that is not from the Play Store. Open the file, let your browser install apps if it asks, then tap Install.</p><p>If you already have Fincash, install this over it. What you wrote stays in your Google Sheet.</p><p>On an iPhone there is nothing to install yet: the test version <a href="app/">runs in your browser</a>.</p></details>
+      <details id="install"><summary>How do I install it?</summary><p>On an iPhone, open this page in Safari, tap Add to your iPhone and then tap Share and Add to Home Screen. Fincash then opens from your Home Screen like any other app.</p><p>On your Android phone, tap Download now. If the browser warns you about the file, choose Download anyway: it does that for every app that is not from the Play Store. Open the file, let your browser install apps if it asks, then tap Install.</p><p>If you already have Fincash, install this over it. What you wrote stays in your Google Sheet.</p><p>On an iPhone there is nothing to install yet: the test version <a href="app/">runs in your browser</a>.</p></details>
       <details><summary>Do I really type everything in?</summary><p>Yes, and it is on purpose. After the first time, the places you go come up by themselves, so most things take a few taps.</p></details>
       <details><summary>What if I'm offline?</summary><p>Add it anyway. It waits on your phone and goes to your Sheet when you are back online.</p></details>
       <details><summary>What if someone picks up my phone?</summary><p>Fincash locks when you leave it, and opens with your face, your fingerprint or your passcode.</p></details>
@@ -153,6 +159,6 @@
   <p>© 2026 Fincash. Google Drive and Google Sheets are trademarks of Google LLC. YNAB, Copilot and Monarch belong to their owners. Amounts in the pictures are examples.</p>
 </footer>
 <script src="js/gsap.min.js"></script><script src="js/ScrollTrigger.min.js"></script>
-<script src="js/sea.js"></script><script src="js/site.js"></script>
+<script src="js/roller.js"></script><script src="js/sea.js"></script><script src="js/site.js"></script>
 </body>
 </html>

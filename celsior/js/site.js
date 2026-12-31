@@ -1,11 +1,10 @@
 // Where the buttons go. On launch day, put the two store pages here.
-const GET = { android: 'celsior-47.apk', iphone: 'app/' };
+const GET = { android: 'celsior-48.apk', iphone: 'app/' };
 
 {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money = (n, cents = 2) => '$' + n.toLocaleString('en-AU', { minimumFractionDigits: cents, maximumFractionDigits: cents });
-  const small = n => { const [a, b] = money(n).split('.'); return `${a}<small>.${b}</small>`; };
 
   // ---- The button: the Android app, or on an iPhone the test version for the Home Screen.
   const iphone = /iPhone|iPad/.test(navigator.userAgent);
@@ -13,63 +12,79 @@ const GET = { android: 'celsior-47.apk', iphone: 'app/' };
     a.href = iphone ? GET.iphone : GET.android;
     if (iphone) a.textContent = a.closest('.top') ? 'Get it' : 'Add to your iPhone';
   }
-  if (iphone) $('.side small').textContent = 'Free test version. No App Store needed.';
   // A link to a question opens it
   const open = () => { const q = location.hash && $(location.hash); if (q && q.matches('details')) { q.open = true; q.scrollIntoView({ block: 'center' }); } };
   addEventListener('hashchange', open); addEventListener('load', open);
   for (const a of $$('a[href="#install"]')) a.addEventListener('click', () => setTimeout(open));
 
-  gsap.registerPlugin(ScrollTrigger, SplitText);
-  makeRange($('#range')); makeRange($('#range2'), { peak: .42, horizon: .56, small: [.38, .6] });
+  gsap.registerPlugin(ScrollTrigger);
   let was = 0;
-  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - was) < 6) return; $('.top').classList.toggle('away', y > was && y > 90); $('.top').classList.toggle('over', y > 90); was = y; }, { passive: true });
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - was) < 6) return; $('.top').classList.toggle('away', y > was && y > 90); $('.top').classList.toggle('over', y > innerHeight * .55); was = y; }, { passive: true });
 
-  // ---- The headline widens as the range rises under it
-  document.fonts.ready.then(() => {
-    if (!still) {
-      const words = new SplitText('.hero h1', { type: 'words' }).words;
-      gsap.from(words, { yPercent: 40, opacity: 0, fontVariationSettings: '"wdth" 75, "wght" 200', duration: 1.5, ease: 'expo.out', stagger: .06 });
-      gsap.to('#range', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+  // ---- The month, with made-up but ordinary spending. It runs to today by itself, on to the end as the page is
+  // scrolled, and to any day with a finger.
+  const today0 = new Date(), DAYS = new Date(today0.getFullYear(), today0.getMonth() + 1, 0).getDate();
+  const month = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][today0.getMonth()], short = month.slice(0, 3);
+  const bought = [[1, 'Groceries', 72.15], [3, 'Food', 14.5], [4, 'Transport', 68.75], [6, 'Shopping', 98.6], [8, 'Food', 26.2], [9, 'Home', 64.9], [11, 'Groceries', 112.3], [12, 'Bills', 142], [14, 'Food', 18.5], [15, 'Transport', 24.1], [17, 'Shopping', 129.95], [18, 'Groceries', 86.4], [19, 'Food', 61.45]];
+  const due = [[23, 22.99], [25, 45], [27, 520]], LIMIT = 1800, TODAY = Math.min(DAYS - 9, Math.max(19, Math.min(20, today0.getDate())));
+  const spent = d => bought.reduce((n, b) => n + (b[0] <= d ? b[2] : 0), 0), bills = d => due.reduce((n, b) => n + (b[0] <= d ? b[1] : 0), 0);
+  const totals = Array.from({ length: DAYS }, (_, i) => spent(i + 1) + bills(i + 1));
+  {
+    const hero = $('#hero'), box = $('#month'), now = $('#now'), along = $('#day'), put = makeRoller($('#sum')), tall = innerWidth <= 900;
+    const view = makeMonth($('#month canvas'), { days: totals, today: TODAY - 1, top: totals[DAYS - 1], room: tall ? .62 : .64 });
+    const hand = { d: still ? TODAY : 1 };
+    let last = 0, base = TODAY, auto = true; // until someone moves it
+    along.max = DAYS; $('#first').textContent = `1 ${short}`; $('#lastDay').textContent = `${DAYS} ${short}`;
+    const place = () => {
+      view.at = hand.d - 1; view.wake();
+      const day = Math.min(DAYS, Math.max(1, Math.round(hand.d))), w = box.clientWidth, pad = parseFloat(getComputedStyle(hero).getPropertyValue('--pad')) || 0, wide = now.offsetWidth;
+      const inset = $('#month canvas').offsetLeft, x = inset + (w - 2 * inset) * (hand.d - .5) / DAYS;
+      now.style.transform = `translateX(${Math.min(w - wide - inset - 8, Math.max(inset + pad, x - wide * (hand.d / DAYS)))}px)`;
+      if (day === last) return;
+      last = day; if (auto) along.value = day;
+      const sum = totals[day - 1], a = Math.max(0, Math.floor((LIMIT - spent(day) - bills(DAYS)) / (DAYS + 1 - day)));
+      put(sum);
+      const say = day <= TODAY ? `spent by ${day} ${month}, ${money(a, 0)} a day is safe` : `by ${day} ${month}, with the bills that are coming`;
+      $('#then').textContent = say; along.setAttribute('aria-valuetext', `${money(sum)} ${say}`);
+    };
+    put(totals[Math.round(hand.d) - 1]); place(); addEventListener('resize', place); document.fonts.ready.then(place);
+    if (still) along.oninput = () => { hand.d = +along.value; place(); };
+    else {
+      gsap.to(view, { grown: 1.02, duration: 1.5, ease: 'power1.inOut', onUpdate: view.wake });
+      const go = gsap.to(hand, { d: TODAY, duration: 2.6, delay: .25, ease: 'power2.inOut', onUpdate: place });
+      const to = gsap.quickTo(hand, 'd', { duration: .55, ease: 'power3', onUpdate: place });
+      const steer = d => { go.kill(); to(d); };
+      along.oninput = () => { base = +along.value; auto = false; steer(base); };
+      if (matchMedia('(hover: hover)').matches) box.addEventListener('pointermove', e => { const b = $('#month canvas').getBoundingClientRect(); base = Math.min(DAYS, Math.max(1, (e.clientX - b.left) / b.width * DAYS + .5)); auto = true; steer(base); });
+      ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom 30%', onUpdate: t => { if (t.progress > .02 || !go.isActive()) auto = true, steer(base + (DAYS - base) * Math.min(1, t.progress * 1.5)); } });
     }
-    ScrollTrigger.refresh();
-  });
-
-  // ---- A month: it fills in once by itself, then the days are yours to run along
-  const bought = { 1: 72.15, 6: 98.75, 9: 64.9, 12: 142, 15: 112.3, 17: 18.5, 19: 84, 22: 110.5, 23: 129.95, 24: 61.4, 27: 74.2, 29: 38 }, LIMIT = 2000, TODAY = 23;
-  const total = d => Object.entries(bought).reduce((n, [k, v]) => n + (+k <= d ? v : 0), 0), bills = d => (d < 12 ? 142 : 0) + (d < 24 ? 22.99 : 0) + (d < 25 ? 45 : 0) + (d < 27 ? 520 : 0);
-  $('#cBars').innerHTML = Array.from({ length: 31 }, () => '<i></i>').join('');
-  const bars = $$('#cBars i'), along = $('#cDayIs'), shown = { n: 0 };
-  let day = 0;
-  const setDay = (d, quick) => {
-    if (d === day) return;
-    day = d;
-    const top = total(31) * 1.02, spent = total(d), due = bills(d), safe = LIMIT - spent - due, left = 32 - d;
-    bars.forEach((b, i) => { const on = i < d; b.style.height = (on ? Math.max(5, total(i + 1) / top * 100) : 3) + '%'; b.className = i === d - 1 ? 'today' : on ? 'on' : ''; });
-    $('#cLeft').textContent = d === 31 ? 'Last day' : `${left} days left`; $('#cBills').textContent = money(due); $('#cSafe').textContent = money(safe); $('#cDay').textContent = money(Math.floor(safe / left), 0);
-    along.value = d; along.setAttribute('aria-valuetext', `${d} December, ${money(spent)} spent, ${money(Math.floor(safe / left), 0)} a day left`);
-    gsap.to(shown, { n: spent, duration: quick ? 0 : .5, overwrite: true, onUpdate: () => $('#cSpent').innerHTML = small(shown.n), onComplete: () => $('#cSpent').innerHTML = small(shown.n) });
-  };
-  if (still) setDay(TODAY, true);
-  else {
-    setDay(1, true);
-    const run = { d: 1 }, play = gsap.to(run, { d: TODAY, duration: 3, ease: 'power1.inOut', onUpdate: () => setDay(Math.round(run.d)), scrollTrigger: { trigger: '#card', start: 'top 70%' } });
-    const mine = () => { play.scrollTrigger?.kill(); play.kill(); };
-    along.addEventListener('pointerdown', mine); along.addEventListener('keydown', mine);
-    gsap.fromTo('.cardWrap', { rotationY: -20, rotationX: 8 }, { rotationY: 6, rotationX: -2, ease: 'none', scrollTrigger: { trigger: '#month', start: 'top bottom', end: 'bottom top', scrub: .6 } });
-    gsap.from('#scales i', { scaleY: 0, duration: 1.6, ease: 'expo.out', stagger: .5, scrollTrigger: { trigger: '#scales', start: 'top 70%' } });
+    const end = makeMonth($('#last canvas'), { days: totals, today: DAYS, top: totals[DAYS - 1], room: .96 }); end.at = -9;
+    if (!still) { end.grown = 0; ScrollTrigger.create({ trigger: '#last', start: 'top 75%', end: 'bottom bottom', onUpdate: t => { end.grown = t.progress * 1.15; end.at = t.progress * (DAYS - 1); end.wake(); } });
+      $('#last').addEventListener('pointermove', e => { const b = $('#last canvas').getBoundingClientRect(); gsap.to(end, { at: (e.clientX - b.left) / b.width * DAYS - .5, duration: .5, overwrite: 'auto', onUpdate: end.wake }); }); }
   }
-  along.oninput = () => setDay(+along.value);
-  // The card leans towards the pointer and the light slides across it
-  const card = $('#card'), lean = still ? null : { x: gsap.quickTo(card, 'rotationY', { duration: .7, ease: 'power3' }), y: gsap.quickTo(card, 'rotationX', { duration: .7, ease: 'power3' }) };
-  if (lean) {
-    $('#month').addEventListener('pointermove', e => { const b = card.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; if (e.pointerType === 'mouse') { lean.x((x - .5) * 14); lean.y((.5 - y) * 10); } card.style.setProperty('--x', x * 100 + '%'); card.style.setProperty('--y', y * 100 + '%'); });
-    $('#month').addEventListener('pointerleave', () => { lean.x(0); lean.y(0); });
+
+  // ---- The same month by category: one line, wide where the money went
+  {
+    const by = {}; for (const [, k, v] of bought) by[k] = (by[k] || 0) + v;
+    const parts = Object.entries(by).sort((a, b) => b[1] - a[1]), most = parts[0][1], box = $('#line'), tall = innerWidth <= 900;
+    for (const [name, v] of parts) {
+      const t = v / most, p = document.createElement('p');
+      p.style.setProperty('--h', `${Math.round((tall ? 74 : 110) + (tall ? 90 : 190) * Math.sqrt(t))}px`); p.style.setProperty('--w', `${(tall ? 30 : 26) * t}vw`);
+      p.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="${heat((v - parts.at(-1)[1]) / (most - parts.at(-1)[1]))}" d="M50 0C50 25 0 25 0 50C0 75 50 75 50 100C50 75 100 75 100 50C100 25 50 25 50 0Z"/></svg><span>${name}<b>${money(v)}</b></span>`;
+      box.append(p);
+      if (still) continue;
+      const n = { v: 0 }, b = p.querySelector('b'), line = gsap.timeline({ scrollTrigger: { trigger: p, start: 'top 82%', end: 'center 52%', scrub: .5 } });
+      line.fromTo(p.querySelector('path'), { scaleX: 0, transformOrigin: '50% 50%' }, { scaleX: 1, ease: 'power2.out', duration: 1 }).to(n, { v, duration: 1, ease: 'none', onUpdate: () => b.textContent = money(n.v) }, 0);
+    }
+    if (!still) { gsap.fromTo('.run', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: box, start: 'top 72%', end: 'bottom 60%', scrub: .3 } }); gsap.from('#scales i', { scaleY: 0, duration: 1.1, ease: 'expo.out', stagger: .25, scrollTrigger: { trigger: '#scales', start: 'top 75%' } }); }
   }
 
   // ---- The guess
   const g = $('#g'), STEPS = 100, REAL = 219, THEIRS = 86;
   $('#scale .ticks').innerHTML = Array.from({ length: STEPS + 1 }, () => '<i></i>').join('');
-  const marks = $$('#scale .ticks i');
+  const marks = $$('#scale .ticks i'); marks.forEach((m, i) => m.style.setProperty('--c', heat(i / STEPS)));
   const guess = () => {
     const v = +g.value, at = v / 300 * STEPS;
     marks.forEach((m, i) => { const d = (i - at) / 4; m.classList.toggle('on', i <= at); m.style.setProperty('--h', 26 + i * .28 + 34 * Math.exp(-d * d)); });
@@ -114,7 +129,7 @@ const GET = { android: 'celsior-47.apk', iphone: 'app/' };
   const months = $('#months'), TOP = 13;
   $('#chart .cols').innerHTML = Array.from({ length: 24 }, (_, i) => `<i style="height:${(i + 1) * .5 / TOP * 100}%"></i>`).join('');
   $('#chart .once').style.bottom = `${4.99 / TOP * 100}%`;
-  const cols = $$('#chart .cols i');
+  const cols = $$('#chart .cols i'); cols.forEach((c, i) => c.style.setProperty('--c', heat((i - 3) / 18)));
   const cost = () => {
     const m = +months.value, all = m * .5;
     cols.forEach((c, i) => { c.className = i < m ? (i + 1) * .5 > 4.99 ? 'over' : 'on' : ''; });

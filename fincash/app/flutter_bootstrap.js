@@ -50,3 +50,4 @@ _flutter.buildConfig = {"engineRevision":"95122026668d749d712dbdb069255e7385e502
   window.runTheApp = () => ready.then(app => app.runApp()).then(() => setTimeout(() => { document.getElementById('wait').hidden = true; }, 350))
     .catch(() => { document.getElementById('waitText').textContent = 'This could not start in this browser. Reload the page to try again.'; });
 }
+if (window.page.runWhenReady) window.runTheApp();
